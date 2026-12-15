@@ -68,7 +68,6 @@ static void aimbotTick() {
     float fov = [menu getFov];
     float bestDist = fov;
     Vector3 bestTarget = {0,0,0};
-    bool found = false;
 
     for (int i = 0; i < size; i++) {
         void *player = items[i];
@@ -97,11 +96,10 @@ static void aimbotTick() {
         if (dist < bestDist) {
             bestDist = dist;
             bestTarget = target;
-            found = true;
         }
     }
 
-    // Aimbot: tạm thời chưa kéo camera (sẽ thêm sau)
+    // Aimbot: tạm thời chưa kéo camera
 }
 
 static void drawESP() {
