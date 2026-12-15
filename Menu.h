@@ -2,6 +2,7 @@
 
 @interface GrockFFMenu : UIWindow
 + (instancetype)shared;
+- (void)show;
 - (BOOL)isAimbotOn;
 - (BOOL)isEspOn;
 - (int)getAimPart;
