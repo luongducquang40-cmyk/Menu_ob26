@@ -1,0 +1,9 @@
+Package: com.grock.ffmenu
+Name: Grock FF Menu
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Aimbot and ESP for Free Fire TH
+Maintainer: Grock
+Author: Grock
+Section: Tweaks
+Depends: mobilesubstrate
