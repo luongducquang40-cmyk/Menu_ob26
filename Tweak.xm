@@ -1,8 +1,6 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 #import <substrate.h>
-#import <IOKit/hid/IOHIDEvent.h>
-#import <IOKit/hid/IOHIDEventSystemClient.h>
 #import "Menu.h"
 #include <dlfcn.h>
 #include <cmath>
@@ -14,7 +12,6 @@ static void* (*GetPlayerList)(void* self) = nullptr;
 static void* (*GetChestPos)(void* self, bool param) = nullptr;
 static void* (*GetHeadPosition)(void* self) = nullptr;
 static void* (*GetHipPosition)(void* self) = nullptr;
-static void* (*GetHeadTF)(void* self) = nullptr;
 static void* (*Camera_get_main)() = nullptr;
 static void (*get_worldToCameraMatrix)(void* self, void* ret) = nullptr;
 static void (*get_projectionMatrix)(void* self, void* ret) = nullptr;
@@ -37,32 +34,6 @@ bool WorldToScreen(Vector3 world, Matrix4x4 view, Matrix4x4 proj, float sw, floa
     *sx = (sw/2) + (sw/2)*x/w;
     *sy = (sh/2) - (sh/2)*y/w;
     return true;
-}
-
-static void sendTouchEvent(CGPoint start, CGPoint end) {
-    IOHIDEventRef down = IOHIDEventCreateDigitizerEvent(kCFAllocatorDefault, mach_absolute_time(),
-        kIOHIDDigitizerTransducerTypeHand, 0, 0, 0, 0, 0, 0, 0,
-        start.x, start.y, 0, 0, 0, 0, 0);
-    IOHIDEventSetIntegerValue(down, kIOHIDEventFieldDigitizerIsDisplayIntegrated, true);
-    IOHIDEventSetIntegerValue(down, kIOHIDEventFieldDigitizerTouch, 1);
-    IOHIDEventDispatch(down, mach_absolute_time());
-    CFRelease(down);
-
-    IOHIDEventRef move = IOHIDEventCreateDigitizerEvent(kCFAllocatorDefault, mach_absolute_time(),
-        kIOHIDDigitizerTransducerTypeHand, 0, 0, 0, 0, 0, 0, 0,
-        end.x, end.y, 0, 0, 0, 0, 0);
-    IOHIDEventSetIntegerValue(move, kIOHIDEventFieldDigitizerIsDisplayIntegrated, true);
-    IOHIDEventSetIntegerValue(move, kIOHIDEventFieldDigitizerTouch, 1);
-    IOHIDEventDispatch(move, mach_absolute_time());
-    CFRelease(move);
-
-    IOHIDEventRef up = IOHIDEventCreateDigitizerEvent(kCFAllocatorDefault, mach_absolute_time(),
-        kIOHIDDigitizerTransducerTypeHand, 0, 0, 0, 0, 0, 0, 0,
-        end.x, end.y, 0, 0, 0, 0, 0);
-    IOHIDEventSetIntegerValue(up, kIOHIDEventFieldDigitizerIsDisplayIntegrated, true);
-    IOHIDEventSetIntegerValue(up, kIOHIDEventFieldDigitizerTouch, 0);
-    IOHIDEventDispatch(up, mach_absolute_time());
-    CFRelease(up);
 }
 
 static void aimbotTick() {
@@ -130,12 +101,7 @@ static void aimbotTick() {
         }
     }
 
-    if (found) {
-        float sx, sy;
-        WorldToScreen(bestTarget, view, proj, screen.width, screen.height, &sx, &sy);
-        float dx = sx - cx, dy = sy - cy;
-        sendTouchEvent(CGPointMake(cx, cy), CGPointMake(cx + dx, cy + dy));
-    }
+    // Aimbot: tạm thời chưa kéo camera (sẽ thêm sau)
 }
 
 static void drawESP() {
@@ -204,7 +170,6 @@ static void init_tweak() {
         GetChestPos = (void*(*)(void*, bool))dlsym(handle, "_ZN3COW8GamePlay6Player11GetChestPosEb");
         GetHeadPosition = (void*(*)(void*))dlsym(handle, "_ZN3COW8GamePlay13NetworkAIPawn15GetHeadPositionEv");
         GetHipPosition = (void*(*)(void*))dlsym(handle, "_ZN3COW8GamePlay13NetworkAIPawn14GetHipPositionEv");
-        GetHeadTF = (void*(*)(void*))dlsym(handle, "_ZN3COW8GamePlay6Player9GetHeadTFEv");
         get_worldToCameraMatrix = (void(*)(void*, void*))dlsym(handle, "_ZN11UnityEngine6Camera23get_worldToCameraMatrixEv");
         get_projectionMatrix = (void(*)(void*, void*))dlsym(handle, "_ZN11UnityEngine6Camera20get_projectionMatrixEv");
         Camera_get_main = (void*(*)())dlsym(handle, "_ZN11UnityEngine6Camera9get_mainEv");
