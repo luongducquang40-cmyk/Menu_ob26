@@ -90,6 +90,11 @@ static GrockFFMenu *g_menu = nil;
     return self;
 }
 
+- (void)show {
+    self.hidden = NO;
+    [self makeKeyAndVisible];
+}
+
 - (BOOL)isAimbotOn { return _aimSwitch.isOn; }
 - (BOOL)isEspOn { return _espSwitch.isOn; }
 - (int)getAimPart { return (int)_aimPartControl.selectedSegmentIndex; }
